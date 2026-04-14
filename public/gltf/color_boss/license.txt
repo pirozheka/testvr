@@ -1,0 +1,11 @@
+Model Information:
+* title:	Color_boss
+* source:	https://sketchfab.com/3d-models/color-boss-37b1287194c5456f943ede5fbd6d19a3
+* author:	nikoyusu (https://sketchfab.com/nikoyusu)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Color_boss" (https://sketchfab.com/3d-models/color-boss-37b1287194c5456f943ede5fbd6d19a3) by nikoyusu (https://sketchfab.com/nikoyusu) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
