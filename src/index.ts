@@ -3,17 +3,20 @@ import {
   AssetType,
   Mesh,
   MeshBasicMaterial,
-  PlaneGeometry,
+  TorusGeometry,
   SessionMode,
   AssetManager,
   World,
   RayInteractable,
+  OneHandGrabbable,
   DistanceGrabbable,
   PhysicsBody,
   PhysicsShape,
   PhysicsState,
   PhysicsShapeType,
   BoxGeometry,
+  SphereGeometry,
+  PhysicsManipulation,
 } from "@iwsdk/core";
 
 import { EnvironmentType, LocomotionEnvironment } from "@iwsdk/core";
@@ -52,7 +55,7 @@ World.create(document.getElementById("scene-container") as HTMLDivElement, {
   },
   features: {
     locomotion: { useWorker: true },
-    grabbing: true,
+    grabbing: { useHandPinchForGrab: true },
     physics: true,
   },
 }).then((world) => {
@@ -81,6 +84,80 @@ World.create(document.getElementById("scene-container") as HTMLDivElement, {
   linearDamping: 0.4,
   angularDamping: 0.8,
  });
+
+  // Мяч
+  const ball = new SphereGeometry(0.15);
+  const ballMesh = new Mesh(
+    ball,
+    new MeshBasicMaterial({ color: '#cc9600' })
+  );
+  ballMesh.position.set(-1, 0.5, -2.9);
+
+  world
+    .createTransformEntity(ballMesh)
+    .addComponent(RayInteractable)
+    .addComponent(DistanceGrabbable)
+    .addComponent(PhysicsShape, {
+      shape: PhysicsShapeType.Sphere,
+      dimensions: [0.15, 0, 0], // радиус
+      density: 0.7,
+      friction: 0.8,
+      restitution: 0.8,
+    })
+    .addComponent(PhysicsBody, {
+      state: PhysicsState.Dynamic,
+      linearDamping: 0.1,
+      angularDamping: 0.2,
+    });
+
+  // Стена
+  const wall = new BoxGeometry(1, 5, 3);
+  const wallMesh = new Mesh(
+    wall,
+    new MeshBasicMaterial({ color: '#000000' })
+  );
+  wallMesh.position.set(2.5, 2.5, 2);
+
+  world
+    .createTransformEntity(wallMesh)
+    .addComponent(PhysicsShape, {
+      shape: PhysicsShapeType.Box,
+      dimensions: [1, 5, 3],
+      friction: 0.8,
+      restitution: 0.1,
+    })
+    .addComponent(PhysicsBody, {
+      state: PhysicsState.Static,
+    })
+    .addComponent(LocomotionEnvironment, {
+    type: EnvironmentType.STATIC,
+  });
+
+  // Тор на стене
+  const hoopGeo = new TorusGeometry(0.35, 0.03, 16, 64);
+  const hoopMesh = new Mesh(
+    hoopGeo,
+    new MeshBasicMaterial({ color: '#ff6600' })
+  );
+  hoopMesh.rotation.x = Math.PI / 2;
+
+  // ставим рядом со стеной
+  hoopMesh.position.set(1.62, 2.2, 2);
+
+  world
+    .createTransformEntity(hoopMesh)
+    .addComponent(PhysicsShape, {
+      shape: PhysicsShapeType.TriMesh,
+      friction: 0.8,
+      restitution: 0.2,
+    })
+    .addComponent(PhysicsBody, {
+      state: PhysicsState.Static,
+    })
+    .addComponent(LocomotionEnvironment, {
+      type: EnvironmentType.STATIC,
+    });
+
 
   // Невидимая плоскость-пол для локомоции
   const floorGeo = new BoxGeometry(10, 0.2, 10);
