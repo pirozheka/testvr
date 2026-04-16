@@ -9,6 +9,11 @@ import {
   World,
   RayInteractable,
   DistanceGrabbable,
+  PhysicsBody,
+  PhysicsShape,
+  PhysicsState,
+  PhysicsShapeType,
+  BoxGeometry,
 } from "@iwsdk/core";
 
 import { EnvironmentType, LocomotionEnvironment } from "@iwsdk/core";
@@ -62,20 +67,35 @@ World.create(document.getElementById("scene-container") as HTMLDivElement, {
 
   // Растение
   const { scene: plantMesh } = AssetManager.getGLTF("plant")!;
-  plantMesh.position.set(-1, 1.3, 2.9);
+  plantMesh.position.set(-1, 0.5, 2.9);
   world.createTransformEntity(plantMesh)
   .addComponent(RayInteractable)
-  .addComponent(DistanceGrabbable);
+  .addComponent(DistanceGrabbable)
+  .addComponent(PhysicsShape, {
+  shape: PhysicsShapeType.ConvexHull,
+  density: 1.0,
+  friction: 0.8,
+})
+ .addComponent(PhysicsBody, {
+  state: PhysicsState.Dynamic,
+  linearDamping: 0.4,
+  angularDamping: 0.8,
+ });
 
   // Невидимая плоскость-пол для локомоции
-  const floorGeo = new PlaneGeometry(10, 10);
+  const floorGeo = new BoxGeometry(10, 0.2, 10);
   const floorMesh = new Mesh(floorGeo, new MeshBasicMaterial({ visible: false }));
-  floorMesh.rotation.x = -Math.PI / 2;
-  floorMesh.position.set(0, -0.1, 0); // та же высота
+  floorMesh.position.set(0, 0.1, 0); // та же высота
 
   world
     .createTransformEntity(floorMesh)
+    .addComponent(PhysicsShape, {
+      shape: PhysicsShapeType.Box,
+      dimensions: [10, 0.12, 10]
+    })
+    .addComponent(PhysicsBody, {
+      state: PhysicsState.Static,
+    })
     .addComponent(LocomotionEnvironment, { type: EnvironmentType.STATIC });
 });
-
 
